@@ -1,0 +1,11 @@
+﻿# Pastas de compilação
+bin/
+obj/
+
+# Pastas e arquivos do Visual Studio
+.vs/
+*.user
+
+# Arquivos de log
+*.log
+*.exe
