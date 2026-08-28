@@ -9,6 +9,7 @@ namespace OtimizadorWindows
     {
         static void Main(string[] args)
         {
+            System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
             Console.Title = "Otimizador do Windows";
             Console.WriteLine("========================================");
             Console.WriteLine("         OTIMIZADOR DO WINDOWS 1.4      ");
