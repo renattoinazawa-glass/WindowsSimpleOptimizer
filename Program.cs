@@ -9,44 +9,68 @@ namespace OtimizadorWindows
     {
         static void Main(string[] args)
         {
-            
             Console.Title = "Otimizador do Windows";
             Console.WriteLine("========================================");
-            Console.WriteLine("         OTIMIZADOR DO WINDOWS 1.3      ");
+            Console.WriteLine("         OTIMIZADOR DO WINDOWS 1.4      ");
             Console.WriteLine("========================================\n");
 
-            // Lista para registrar quais etapas falharam
+            // ==========================================
+            // ETAPA DE PERGUNTAS (Configuração Inicial)
+            // ==========================================
+            Console.WriteLine("Responda com 'S' para Sim ou qualquer outra tecla para Não.\n");
+
+            Console.Write("Você quer limpar as pastas temporárias? (S/N): ");
+            bool executarLimpeza = Console.ReadLine()?.Trim().ToUpper() == "S";
+
+            Console.Write("Você quer deixar o computador no modo de alto desempenho? (S/N): ");
+            bool executarEnergia = Console.ReadLine()?.Trim().ToUpper() == "S";
+
+            Console.Write("Você quer rodar o DISM (Reparação da imagem)? (S/N): ");
+            bool executarDism = Console.ReadLine()?.Trim().ToUpper() == "S";
+
+            Console.Write("Você quer rodar o sfc /scannow para limpar arquivos corrompidos? (S/N): ");
+            bool executarSfc = Console.ReadLine()?.Trim().ToUpper() == "S";
+
+            Console.WriteLine("\n========================================");
+            Console.WriteLine("Iniciando otimização baseada nas suas respostas...\n");
+
             List<string> etapasComErro = new List<string>();
 
             // ==========================================
             // 1. Limpar pastas temporárias
             // ==========================================
-            Console.WriteLine("[1/4] Limpando pastas temporárias...");
-            try
+            if (executarLimpeza)
             {
-                string tempUsuario = Path.GetTempPath();
-                string tempSistema = @"C:\Windows\Temp";
+                Console.WriteLine("[1/4] Limpando pastas temporárias...");
+                try
+                {
+                    string tempUsuario = Path.GetTempPath();
+                    string tempSistema = @"C:\Windows\Temp";
 
-                LimparDiretorioRecursivamente(tempUsuario);
-                LimparDiretorioRecursivamente(tempSistema);
-                Console.WriteLine("Limpeza de arquivos temporários concluída.\n");
+                    LimparDiretorioRecursivamente(tempUsuario);
+                    LimparDiretorioRecursivamente(tempSistema);
+                    Console.WriteLine("Limpeza de arquivos temporários concluída.\n");
+                }
+                catch (Exception ex)
+                {
+                    etapasComErro.Add("1");
+                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    Console.WriteLine($"Erro na etapa 1 (Limpeza Temp): {ex.Message}");
+                    Console.WriteLine("O processo continuará para a próxima etapa.\n");
+                    Console.ResetColor();
+                }
             }
-            catch (Exception ex)
+            else
             {
-                etapasComErro.Add("1");
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                Console.WriteLine($"Erro na etapa 1 (Limpeza Temp): {ex.Message}");
-                Console.WriteLine("O processo continuará para a próxima etapa.\n");
-                Console.ResetColor();
+                Console.WriteLine("[1/4] Etapa de limpeza de pastas ignorada.\n");
             }
 
             // ==========================================
             // 2. Interação - Plano de Energia
             // ==========================================
-            Console.Write("[2/4] Deseja ativar o plano de energia de Alto Desempenho? (S/N): ");
-            string respostaEnergia = Console.ReadLine()?.Trim().ToUpper() ?? "";
-            if (respostaEnergia == "S")
+            if (executarEnergia)
             {
+                Console.WriteLine("[2/4] Ativando plano de energia de Alto Desempenho...");
                 try
                 {
                     bool sucesso = ExecutarComandoSilencioso("powercfg", "/setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c");
@@ -66,19 +90,17 @@ namespace OtimizadorWindows
             }
             else
             {
-                Console.WriteLine("Etapa de energia ignorada.\n");
+                Console.WriteLine("[2/4] Etapa de energia ignorada.\n");
             }
 
             // ==========================================
             // 3. Interação - DISM
             // ==========================================
-            Console.Write("[3/4] Deseja executar a reparação da imagem do Windows (DISM)? (S/N): ");
-            string respostaDism = Console.ReadLine()?.Trim().ToUpper() ?? "";
-            if (respostaDism == "S")
+            if (executarDism)
             {
+                Console.WriteLine("[3/4] Iniciando DISM (Isso pode demorar um pouco)...");
                 try
                 {
-                    Console.WriteLine("\nIniciando DISM (Isso pode demorar um pouco)...");
                     int exitCodeDism = ExecutarComandoComOutput("DISM", "/Online /Cleanup-Image /RestoreHealth");
 
                     if (exitCodeDism == 0)
@@ -97,38 +119,43 @@ namespace OtimizadorWindows
             }
             else
             {
-                Console.WriteLine("Etapa DISM ignorada.\n");
+                Console.WriteLine("[3/4] Etapa DISM ignorada.\n");
             }
 
             // ==========================================
-            // 4. SFC Scannow (Obrigatório)
+            // 4. SFC Scannow
             // ==========================================
-            Console.WriteLine("[4/4] Executando Verificador de Arquivos do Sistema (SFC Scannow)...");
-            Console.WriteLine("Iniciando varredura...\n");
-
-            int sfcExitCode = -1;
-            try
+            if (executarSfc)
             {
-                sfcExitCode = ExecutarComandoComOutput("sfc", "/scannow");
-                if (sfcExitCode != 0)
+                Console.WriteLine("[4/4] Executando Verificador de Arquivos do Sistema (SFC Scannow)...");
+                int sfcExitCode = -1;
+                try
+                {
+                    sfcExitCode = ExecutarComandoComOutput("sfc", "/scannow");
+                    if (sfcExitCode != 0)
+                    {
+                        etapasComErro.Add("4");
+                    }
+                    Console.WriteLine(); // Quebra de linha para organização
+                }
+                catch (Exception ex)
                 {
                     etapasComErro.Add("4");
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine($"Erro crítico na etapa 4 (SFC): {ex.Message}");
+                    Console.ResetColor();
                 }
             }
-            catch (Exception ex)
+            else
             {
-                etapasComErro.Add("4");
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"Erro crítico na etapa 4 (SFC): {ex.Message}");
-                Console.ResetColor();
+                Console.WriteLine("[4/4] Etapa SFC ignorada.\n");
             }
 
             // ==========================================
             // 5. Mensagem Final e Geração de Log
             // ==========================================
-            Console.WriteLine("\n========================================");
+            Console.WriteLine("========================================");
 
-            // Geração da mensagem de log
             string mensagemLog = "";
             if (etapasComErro.Count == 0)
             {
@@ -136,11 +163,10 @@ namespace OtimizadorWindows
 
                 Console.ForegroundColor = ConsoleColor.Green;
                 Console.WriteLine("PROCESSO CONCLUÍDO COM SUCESSO!");
-                Console.WriteLine("Os arquivos do sistema estão íntegros ou foram reparados.");
+                Console.WriteLine("As tarefas solicitadas foram executadas.");
             }
             else
             {
-                // Formatação para ficar "erro na etapa 1 e 2" ou "erro na etapa 1, 2 e 4"
                 string formatacaoEtapas = "";
                 if (etapasComErro.Count == 1)
                 {
@@ -163,7 +189,6 @@ namespace OtimizadorWindows
 
             Console.ResetColor();
 
-            // Salvando o arquivo de log no mesmo local do executável
             try
             {
                 string caminhoLog = Path.Combine(AppContext.BaseDirectory, "OtimizadorLog.txt");
@@ -174,7 +199,7 @@ namespace OtimizadorWindows
             }
             catch
             {
-                Console.WriteLine("\n(Aviso: Não foi possível salvar o arquivo OtimizadorLog.txt, possivelmente o pendrive está protegido contra gravação).");
+                Console.WriteLine("\n(Aviso: Não foi possível salvar o arquivo OtimizadorLog.txt).");
             }
 
             Console.WriteLine("========================================");
@@ -182,9 +207,6 @@ namespace OtimizadorWindows
             Console.ReadKey();
         }
 
-        /// <summary>
-        /// Limpa diretórios de forma robusta e recursiva.
-        /// </summary>
         static void LimparDiretorioRecursivamente(string caminho)
         {
             if (!Directory.Exists(caminho)) return;
@@ -211,9 +233,6 @@ namespace OtimizadorWindows
             }
         }
 
-        /// <summary>
-        /// Executa um comando em background e retorna TRUE se teve sucesso.
-        /// </summary>
         static bool ExecutarComandoSilencioso(string executavel, string argumentos)
         {
             try
@@ -233,9 +252,6 @@ namespace OtimizadorWindows
             catch { return false; }
         }
 
-        /// <summary>
-        /// Executa um comando capturando sua saída em tempo real.
-        /// </summary>
         static int ExecutarComandoComOutput(string executavel, string argumentos)
         {
             var startInfo = new ProcessStartInfo
