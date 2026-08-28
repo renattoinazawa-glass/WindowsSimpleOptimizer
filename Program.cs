@@ -237,13 +237,16 @@ namespace OtimizadorWindows
         {
             try
             {
-                var startInfo = new ProcessStartInfo
-                {
-                    FileName = executavel,
-                    Arguments = argumentos,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                };
+               var startInfo = new ProcessStartInfo
+{
+    FileName = executavel,
+    Arguments = argumentos,
+    UseShellExecute = false,
+    RedirectStandardOutput = true,
+    RedirectStandardError = true,
+    CreateNoWindow = true,
+    StandardOutputEncoding = Console.OutputEncoding
+};
 
                 using var process = Process.Start(startInfo);
                 process?.WaitForExit();
