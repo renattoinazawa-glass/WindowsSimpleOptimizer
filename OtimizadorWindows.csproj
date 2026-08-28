@@ -11,10 +11,8 @@
     <!-- Ícone do Aplicativo -->
     <ApplicationIcon>iconotimizador.ico</ApplicationIcon>
 
-    <!-- Otimizações para tamanho e arquivo único -->
+    <!-- O "Meio Termo": Arquivo Único, sem compressão agressiva -->
     <PublishSingleFile>true</PublishSingleFile>
-    <PublishTrimmed>true</PublishTrimmed>
-    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
 
     <!-- Desliga a criação do arquivo .pdb -->
     <DebugType>none</DebugType>
